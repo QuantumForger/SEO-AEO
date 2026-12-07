@@ -47,8 +47,8 @@ const settle = (p) => p.waitForTimeout(1300);
   const expected = ['Dashboard', 'Keywords', 'Pages & Content', 'SERP & Rankings', 'Competition', 'Gap Analysis', 'Technical & Local', 'Reports & AI Insights'];
   check('1a', 'Left sidebar with the 8 items in the specified order', JSON.stringify(navTexts) === JSON.stringify(expected), navTexts.join(' › '));
   let placeholders = 0;
-  for (const l of expected.slice(1)) { await p.locator('aside').getByRole('link', { name: l, exact: true }).click(); await p.waitForTimeout(150); if (await p.getByText('Coming in next step').count()) placeholders++; }
-  check('1b', 'Other 7 sections are placeholder routes titled "Coming in next step"', placeholders === 7, `${placeholders}/7`);
+  for (const l of expected.slice(2)) { await p.locator('aside').getByRole('link', { name: l, exact: true }).click(); await p.waitForTimeout(150); if (await p.getByText('Coming in next step').count()) placeholders++; }
+  check('1b', 'Sections not built yet (all but Dashboard and Keywords) are placeholder routes titled "Coming in next step"', placeholders === 6, `${placeholders}/6`);
   await p.locator('aside').getByRole('link', { name: 'Dashboard', exact: true }).click(); await settle(p);
   check('1c', 'Logo renders in sidebar', await p.locator('aside img').evaluate((i) => i.complete && i.naturalWidth > 0), '');
 

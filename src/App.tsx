@@ -3,6 +3,7 @@ import { FiltersProvider } from './context/FiltersContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { Dashboard } from './pages/Dashboard';
 import { ComingSoon } from './pages/ComingSoon';
+import { KeywordResearch } from './pages/KeywordResearch';
 import { NAV } from './nav';
 
 export default function App() {
@@ -11,7 +12,8 @@ export default function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<Dashboard />} />
-          {NAV.filter((n) => n.path !== '/').map((n) => (
+          <Route path="/keywords" element={<KeywordResearch />} />
+          {NAV.filter((n) => n.path !== '/' && n.path !== '/keywords').map((n) => (
             <Route key={n.path} path={n.path} element={<ComingSoon />} />
           ))}
           <Route path="*" element={<ComingSoon />} />
