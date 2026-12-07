@@ -1,0 +1,105 @@
+# Frontline Roofing: SEO + AEO Dashboard (build step 1 of 4)
+
+A private dashboard for **gcfroofs.com** that ranks everything by **leads from money pages** (service and location pages), not by vanity metrics.
+Stack: React 19 + TypeScript + Tailwind v4 + Recharts, built with Vite. There is no backend yet.
+
+> **Every number is mock data.** It is generated in `src/data/mock/` so the UI can be built and tested now.
+> URL paths, search volumes, ranks, SERP features, competitor positions and technical issues are illustrative, not measured.
+> The top bar shows a "Mock data" badge until real services are connected.
+
+## Run
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check + production build
+```
+
+Dev switches for testing widget states (add them to the URL):
+
+| Param | Effect |
+|---|---|
+| `?fail=leads,aiTrend` (or `?fail=all`) | The named service calls throw, so you can see each widget's **error** state |
+| `?delay=4000` | Forces latency in ms, so you can see the **loading** skeletons |
+| Filters that match nothing (e.g. pick a location page and turn on only "Research") | Shows the **empty** states |
+
+Service-call names: `kpis`, `leads`, `rankMovement`, `serpFeatures`, `aiTrend`, `insights`, `pageOptions`.
+
+## Requirements audit
+
+`node scripts/audit.cjs` (with `npm run dev` running) opens the app in a headless browser and checks every goal from the step 1 brief: sidebar order, placeholders, each widget, that every filter changes the data, loading, empty and error states, mock-data coverage, and phone layout. It prints PASS or FAIL for each check.
+
+## Brand styling
+
+The look follows the Frontline Roofing Brand Guideline. The layout pattern comes from the reference screenshot: a navy sidebar and header, coloured KPI tiles with a folded corner, white cards with a gold top rule, and striped tables.
+
+- **Tokens** live in `src/index.css`: `navy #0D1C2B`, `gold #F8BC0A`, `navy-panel #253340` and `navy-muted #4A5560`. Tailwind's `zinc-*` scale is remapped to the brand's navy tint scale, so any gray utility class is already on-brand.
+- **Fonts:** Quantico is used for headings, KPI numbers and all-caps labels (`font-display`, `.label-caps`). IBM Plex Sans is used for body text. Both are bundled with `@fontsource`, so the browser makes no calls to Google Fonts.
+- **Gold rules:** gold is used only for rules, icons, buttons, labels on navy, and backgrounds that carry navy text. It is never used for text on white (the guideline gives about 1.7:1 contrast).
+- **Chart colours:** a brand-derived blue, a deeper brand gold, teal and violet. These were checked for colour-blind separation. Pure navy and the gray tints fail that check because they blur together. The chart's Table view gives an accessible alternative for the lower-contrast gold line.
+- Green and red appear only on up and down movement, and always next to an arrow.
+- **Logo:** `public/brand/frontline-logo.png` is the original navy and gold logo. `frontline-logo-reversed.png` swaps the navy for white so it shows on the navy sidebar, with the gold unchanged. `favicon.png` is the browser-tab icon.
+
+## Folder structure
+
+```
+src/
+├── data/                         ← THE DATA LAYER: the only place numbers come from
+│   ├── index.ts                  single import surface for the UI
+│   ├── types.ts                  shared, source-agnostic types (filters, entities, payloads)
+│   ├── dashboardService.ts       Dashboard KPI row (composes the section services)
+│   ├── keywordsService.ts        Keywords
+│   ├── pagesService.ts           Pages & Content: leads, calls, forms, sessions, money-page list
+│   ├── rankingsService.ts        SERP & Rankings: rank movement, avg rank, SERP feature wins/losses
+│   ├── competitionService.ts     Competition: 4 competitors + optional strongroofs.com
+│   ├── gapService.ts             Gap Analysis: cities with no dedicated page
+│   ├── technicalLocalService.ts  Technical & Local: Core Web Vitals, schema, GBP, NAP, indexing
+│   ├── aiInsightsService.ts      Reports & AI Insights: AI citation trend + opportunities/alerts
+│   ├── filters.ts                applies the global filters to entities
+│   ├── dates.ts                  date-range helpers (presets, current/previous window)
+│   ├── simulate.ts               mock latency + ?fail= / ?delay= switches (delete when going live)
+│   └── mock/
+│       ├── seed.ts               pages (19: 13 money + 6 supporting), 34 keywords, 5 competitors
+│       └── generators.ts         seeded, deterministic daily series (leads, ranks, features, AI citations)
+├── context/FiltersContext.tsx    global filters (money page, date range, priority tags), saved to localStorage
+├── hooks/useServiceData.ts       loading / error / success state for any service call
+├── components/
+│   ├── layout/                   Sidebar (8 sections), TopBar, AppLayout, PageHeader
+│   ├── filters/                  MoneyPageFilter, DateRangePicker, PriorityTagFilter
+│   └── ui/                       Widget (brand card + loading/empty/error), Segmented buttons, InfoBadge, shared bits
+├── pages/
+│   ├── Dashboard.tsx
+│   ├── dashboard/                KpiCards, LeadsByPageTable, OpportunitiesAlerts,
+│   │                             RankMovement, SerpFeatures, AiVisibilityChart
+│   └── ComingSoon.tsx            placeholder for the 7 sections not built yet (shows deep-link context)
+└── nav.ts                        sidebar items → routes → the service each section will use
+```
+
+## Where data will come from later
+
+Every service exports async functions that take `GlobalFilters` and return types from `types.ts`.
+To go live, replace the body of a service with an API adapter that returns the **same types**. No component changes are needed.
+
+| Service | Planned real source |
+|---|---|
+| `pagesService` | GA4 Data API (Organic Search landings, key events) + call tracking |
+| `keywordsService` | Your keyword list + DataForSEO Keywords Data (volume) + Google Search Console queries |
+| `rankingsService` | DataForSEO SERP API, localized per city (organic, Local Pack, PAA, snippet, AI Overview); GSC position as a cross-check |
+| `competitionService` | DataForSEO SERP results for all domains + DataForSEO Labs |
+| `gapService` | DataForSEO Labs ranked keywords / domain intersection, joined with your page inventory |
+| `technicalLocalService` | PageSpeed Insights / CrUX, GSC URL Inspection, schema validation, Google Business Profile APIs |
+| `aiInsightsService` | AI Overview references from the SERP API; ChatGPT / Perplexity / Gemini tracking via an LLM-mentions provider or your own scheduled prompts. The insight rules can stay as they are. |
+
+## How the filters work
+
+- **Money page**: limits pages to the one you pick, and keywords to the ones that target that page.
+- **Date range**: presets (7 / 28 / 90 days, 6 months) or a custom range up to 12 months back. KPI changes compare against the previous period of the same length. Ranks are taken on the last day of the range, and the 7-day and 30-day moves are counted back from that day.
+- **Priority tags** (Money / Supporting / Research): filter both pages and keywords by their tag.
+
+## Opportunity and alert scoring (assumptions to tune with real data)
+
+Items are ranked by **estimated leads per month**, using:
+- an assumed CTR curve for local search (#1 ≈ 28%, #3 ≈ 11%, #10 ≈ 2.5%)
+- assumed click-to-lead rates (Money 6%, Supporting 2%, Research 1%)
+
+Both are in `aiInsightsService.ts`. Replace them with your own GSC and GA4 numbers once those are connected.

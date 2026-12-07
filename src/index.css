@@ -1,0 +1,44 @@
+@import "@fontsource/quantico/400.css";
+@import "@fontsource/quantico/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "tailwindcss";
+
+/*
+ * Frontline Roofing brand tokens (Brand Guideline PDF)
+ *  Navy #0D1C2B = the ground · Gold #F8BC0A = the accent (CTAs, rules, labels, icons)
+ *  Never gold as text on white (≈1.7:1). Navy text on gold is fine.
+ */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Quantico", "IBM Plex Sans", ui-sans-serif, sans-serif;
+
+  --color-navy: #0d1c2b;
+  --color-navy-panel: #253340;
+  --color-navy-muted: #4a5560;
+  --color-gold: #f8bc0a;
+  --color-gold-soft: #fad55c;
+
+  /* Tailwind's zinc scale remapped to the brand navy tint scale */
+  --color-zinc-50: #f5f6f7;   /* 96% subtle section bg */
+  --color-zinc-100: #e7e8ea;  /* 90% alt table rows */
+  --color-zinc-200: #d9dee4;  /* light gray: panels, card borders */
+  --color-zinc-300: #c2c6ca;  /* 75% borders, gridlines */
+  --color-zinc-400: #868e95;  /* 50% dividers, disabled */
+  --color-zinc-500: #4a5560;  /* 25% muted text on light */
+  --color-zinc-600: #3a4652;
+  --color-zinc-700: #253340;  /* 10% deep panel */
+  --color-zinc-800: #192836;
+  --color-zinc-900: #0d1c2b;  /* base navy */
+
+  /* Reserved status colors: good/bad states only, always with an arrow or icon */
+  --color-good: #0a7d24;
+  --color-bad: #c62f30;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-zinc-100 font-sans text-zinc-900 antialiased; }
+.tabular { font-variant-numeric: tabular-nums; }
+.font-display { letter-spacing: 0.01em; }
+.label-caps { @apply font-display text-[11px] uppercase tracking-[0.14em]; }
