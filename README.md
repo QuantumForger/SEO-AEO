@@ -103,3 +103,34 @@ Items are ranked by **estimated leads per month**, using:
 - assumed click-to-lead rates (Money 6%, Supporting 2%, Research 1%)
 
 Both are in `aiInsightsService.ts`. Replace them with your own GSC and GA4 numbers once those are connected.
+
+## Keyword Research workspace (`/keywords`)
+
+Research and save keywords for the planned service pages, then pick target terms. Everything saves to **Supabase**. Search volumes come from **Google Ads via DataForSEO** and are stored with the location and date they were measured for. The app never estimates a number: a keyword with no lookup shows “Not checked”, and one Google Ads has no data for shows “No data”.
+
+What it does:
+- Six planned pages are pre-loaded: Roof Inspection, Chimney Repair, Siding, and Gulfport / Hattiesburg / Picayune Metal Roofing Services. You can add more.
+- Add keywords by typing or pasting, or import the 36 starter keywords (words only; their mock numbers are not copied).
+- **Find related keywords**: Google Ads keyword ideas for up to 20 seed phrases (one paid DataForSEO request per search).
+- **Refresh volumes**: one paid request checks all saved keywords for the chosen location (United States, Mississippi, or a Mississippi city/DMA from DataForSEO’s free locations list).
+- Per keyword: target page, status (Idea → Shortlist → Target, or Rejected), a primary-keyword star, and Google Ads volume, advertiser competition and CPC.
+
+### Setup (one time)
+
+1. **Supabase project.** In the SQL editor, run `supabase/migrations/20261207000000_keyword_research.sql`.
+2. **Sign-in.** Authentication > Users > *Add user* (your email + password). Then Authentication > Providers > Email: turn **off** “Allow new users to sign up”, so no one else can create an account. Tables are locked to signed-in users (row-level security).
+3. **App settings.** `cp .env.example .env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Project settings > API).
+4. **DataForSEO.** Your DataForSEO login stays on the server, never in the browser:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref YOUR-PROJECT-REF
+   npx supabase secrets set DATAFORSEO_LOGIN=you@example.com DATAFORSEO_PASSWORD=your-api-password
+   npx supabase functions deploy dataforseo
+   ```
+   The API password is on DataForSEO’s API access page (it differs from your website password).
+
+### Tests
+
+- `node scripts/keyword-research.test.cjs` runs 29 browser checks with the app started in test mode (`VITE_KEYWORD_STORE=local VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_ANON_KEY=test npx vite --port 5174`). Test mode keeps data in the browser and shows a banner; DataForSEO is replaced by clearly marked test fixtures.
+- The SQL migration was run on PostgreSQL 16, including a re-run, the case-insensitive duplicate rule, the latest-reading view, and the signed-in-only access rules.
+- Not yet run against a live Supabase project or the live DataForSEO API: that needs your accounts.
