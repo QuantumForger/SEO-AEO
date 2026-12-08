@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DASHBOARD_SOURCE } from '../../data/sources';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 import { AI_ENGINES, AI_ENGINE_LABEL, aiInsightsService, type AiEngine } from '../../data';
@@ -31,6 +32,7 @@ export function AiVisibilityChart({ className }: { className?: string }) {
 
   return (
     <Widget
+      source={DASHBOARD_SOURCE}
       title="AI Overview & answer-engine citations"
       subtitle={state.data ? `Citations of gcfroofs.com per ${state.data.bucket} · ${state.data.trackedPrompts} tracked prompts` : 'Citations of gcfroofs.com over time'}
       actions={toggle}

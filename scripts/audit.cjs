@@ -56,6 +56,15 @@ const settle = (p) => p.waitForTimeout(1300);
   const kpiLabels = await p.locator('main').innerText();
   check('4a', 'KPI cards: organic leads, organic conversions, avg rank priority kw, AI citations',
     ['Organic leads', 'Organic conversions', 'Avg. rank', 'AI citations'].every((t) => kpiLabels.includes(t)), '');
+  // ---- data provenance: every widget and KPI tile says where its numbers come from
+  const widgetCount = await p.locator('main section').count();
+  const taggedWidgets = await p.locator('main section:has([data-source])').count();
+  const kpiTags = await p.getByTestId('kpi-tiles').locator('[data-source]').count();
+  const srcs = await p.locator('main [data-source]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('data-source')))]);
+  check('P1', 'Every dashboard widget shows a source label', widgetCount > 0 && taggedWidgets === widgetCount, `${taggedWidgets}/${widgetCount} widgets`);
+  check('P2', 'Every KPI tile shows a source label', kpiTags === 4, `${kpiTags}/4 tiles`);
+  check('P3', 'Sample data is labelled as sample and a page banner says nothing is real',
+    srcs.includes('sample') ? (await p.getByTestId('sample-banner').count()) === 1 : true, `sources on page: ${srcs.join(', ')}`);
   const leads = sec(p, W.leads);
   const firstBefore = await leads.locator('tbody tr').first().innerText();
   await leads.getByRole('button', { name: /^Sessions/ }).click(); await p.waitForTimeout(100);
@@ -80,7 +89,7 @@ const settle = (p) => p.waitForTimeout(1300);
 
   // ---- 3. filters change every widget
   const snap = async () => Object.fromEntries(await Promise.all([
-    ['kpis', p.locator('main > div > div').nth(1).innerText()],
+    ['kpis', p.getByTestId('kpi-tiles').innerText()],
     ...['leads', 'rank', 'serp', 'ai'].map((k) => [k, sec(p, W[k]).innerText()]),
     ['opps', (async () => { const o = sec(p, W.opps); const a = await o.innerText(); await o.getByRole('tab', { name: /alerts/i }).click(); await p.waitForTimeout(80); const b2 = await o.innerText(); await o.getByRole('tab', { name: /opportunities/i }).click(); return a + b2; })()],
   ].map(async ([k, v]) => [k, await v])));

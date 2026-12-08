@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { DASHBOARD_SOURCE } from '../../data/sources';
 import { pagesService, type PageLeadsRow } from '../../data';
 import { useFilters } from '../../context/FiltersContext';
 import { useServiceData } from '../../hooks/useServiceData';
@@ -26,6 +27,7 @@ export function LeadsByPageTable({ className }: { className?: string }) {
 
   return (
     <Widget
+      source={DASHBOARD_SOURCE}
       title="Leads by money page"
       subtitle="Organic Search landings · change vs previous period"
       info="Leads = tracked calls ≥ 60s + form submits from Organic Search landing pages. Click a column to sort."

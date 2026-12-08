@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
 import { AlertTriangle, Inbox, RotateCw } from 'lucide-react';
 import type { ServiceState } from '../../hooks/useServiceData';
+import type { DataSource } from '../../data/sources';
+import { SourceTag } from './SourceTag';
 
 interface Props<T> {
   title: string;
+  /** Required: where this widget's numbers come from (shown as a label). */
+  source: DataSource;
   subtitle?: ReactNode;
   /** definition shown in the gold info badge next to the title */
   info?: string;
@@ -18,7 +22,7 @@ interface Props<T> {
 }
 
 /** Brand card (gold top rule) that renders loading / error / empty / data states for a service call. */
-export function Widget<T>({ title, subtitle, info, actions, state, isEmpty, emptyTitle, emptyHint, skeleton, className = '', children }: Props<T>) {
+export function Widget<T>({ title, source, subtitle, info, actions, state, isEmpty, emptyTitle, emptyHint, skeleton, className = '', children }: Props<T>) {
   const { status, data } = state;
   let body: ReactNode;
   if (status === 'error') body = <ErrorState message={state.error.message} onRetry={state.retry} />;
@@ -36,6 +40,7 @@ export function Widget<T>({ title, subtitle, info, actions, state, isEmpty, empt
             {info && <InfoBadge text={info} />}
           </h2>
           {subtitle && <p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p>}
+          <div className="mt-1.5"><SourceTag source={source} /></div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {refreshing && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" aria-label="Refreshing" />}

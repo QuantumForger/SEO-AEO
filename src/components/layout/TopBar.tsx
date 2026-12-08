@@ -24,10 +24,6 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
           <span className="hidden items-center gap-1.5 text-sm text-zinc-300 md:inline-flex">
             <Globe className="h-4 w-4 text-zinc-400" aria-hidden /> gcfroofs.com
           </span>
-          <span className="border border-dashed border-zinc-500 px-1.5 py-0.5 font-display text-[10px] uppercase tracking-[0.14em] text-zinc-300"
-            title="All figures come from mock services in /src/data until real APIs are connected.">
-            Mock data
-          </span>
         </div>
       </div>
     </div>

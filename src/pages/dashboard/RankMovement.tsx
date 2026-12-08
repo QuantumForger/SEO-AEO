@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { DASHBOARD_SOURCE } from '../../data/sources';
 import { rankingsService, shortDate, type RankMovementRow } from '../../data';
 import { useFilters } from '../../context/FiltersContext';
 import { useServiceData } from '../../hooks/useServiceData';
@@ -29,6 +30,7 @@ export function RankMovement({ className }: { className?: string }) {
 
   return (
     <Widget
+      source={DASHBOARD_SOURCE}
       title="Rank movement · priority keywords"
       info="Localized Google organic position. 7d / 30d = positions gained (▲) or lost (▼) up to the last day of the range."
       subtitle={<>Google position on {shortDate(filters.dateRange.to)} · ▲ = moved up</>}
