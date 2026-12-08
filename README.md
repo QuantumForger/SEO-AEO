@@ -138,6 +138,20 @@ What it does:
    ```
    The API password is on DataForSEO’s API access page (it differs from your website password).
 
+### Google Search Console (real searches for gcfroofs.com)
+
+The Keywords page has a **“What people searched to find gcfroofs.com”** table: real searches (or pages) with clicks, impressions, click rate and average position for the last 28 complete days. Search Console runs about 3 days behind, so the range ends 3 days ago. It is free.
+
+The app reads it through a Google **service account** (a robot Google user). You add the robot as a user on your Search Console property, so your own Google password never touches the app. One-time setup:
+
+1. **Google Cloud project.** At console.cloud.google.com, sign in with any Google account, create a project (e.g. “Frontline SEO”), then *APIs & Services > Library* > **Google Search Console API** > *Enable*.
+2. **Service account.** *IAM & Admin > Service accounts > Create service account* (name it “gsc-reader”, skip the optional role steps). Open it > *Keys > Add key > Create new key > JSON*. A .json file downloads. Keep it private.
+3. **Give it access in Search Console.** At search.google.com/search-console, signed in with the account that manages gcfroofs.com: *Settings > Users and permissions > Add user*, paste the service account email (ends in `iam.gserviceaccount.com`), permission **Restricted** (read-only).
+4. **Supabase secrets** (*Edge Functions > Secrets*):
+   - `GSC_SERVICE_ACCOUNT_JSON` = the whole contents of the .json file
+   - `GSC_SITE_URL` = `sc-domain:gcfroofs.com` for a Domain property, or the exact URL (e.g. `https://gcfroofs.com/`) for a URL-prefix property
+5. **Deploy the function** `supabase/functions/gsc` (dashboard: *Edge Functions > Deploy a new function > Via editor*, name it `gsc`, paste `index.ts`; or `npx supabase functions deploy gsc`).
+
 ### Tests
 
 - `node scripts/keyword-research.test.cjs` runs 29 browser checks with the app started in test mode (`VITE_KEYWORD_STORE=local VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_ANON_KEY=test npx vite --port 5174`). Test mode keeps data in the browser and shows a banner; DataForSEO is replaced by clearly marked test fixtures.
