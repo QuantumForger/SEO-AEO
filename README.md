@@ -1,11 +1,20 @@
 # Frontline Roofing: SEO + AEO Dashboard (build step 1 of 4)
 
 A private dashboard for **gcfroofs.com** that ranks everything by **leads from money pages** (service and location pages), not by vanity metrics.
-Stack: React 19 + TypeScript + Tailwind v4 + Recharts, built with Vite. There is no backend yet.
+Stack: React 19 + TypeScript + Tailwind v4 + Recharts, built with Vite, hosted on Vercel. Supabase stores keyword research.
 
-> **Every number is mock data.** It is generated in `src/data/mock/` so the UI can be built and tested now.
-> URL paths, search volumes, ranks, SERP features, competitor positions and technical issues are illustrative, not measured.
-> The top bar shows a "Mock data" badge until real services are connected.
+## Where every number comes from
+
+Every box in the app carries a source label, so you can always tell real numbers from made-up ones:
+
+| Label | Meaning |
+|---|---|
+| **SAMPLE DATA · NOT REAL** (dashed, flask icon) | Made-up numbers from `src/data/mock/`, used only to design the layout. Not from gcfroofs.com, Google or any tool. |
+| **GOOGLE ADS VIA DATAFORSEO** (green, database icon) | Real Google Ads keyword data from your DataForSEO account, saved with the location and date it was measured. |
+| **GOOGLE SEARCH CONSOLE** (green, database icon) | Real clicks, impressions and positions for gcfroofs.com. |
+
+Today the **Dashboard is all sample data**, and a banner at the top says so. The **Keywords** page shows real Google Ads data once Supabase and DataForSEO are connected.
+The labels live in `src/data/sources.ts`. A dashboard widget cannot be built without one (`source` is a required prop), and `scripts/audit.cjs` checks that every widget and KPI tile shows its label.
 
 ## Run
 

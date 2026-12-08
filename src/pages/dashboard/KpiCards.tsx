@@ -4,6 +4,8 @@ import { useFilters } from '../../context/FiltersContext';
 import { useServiceData } from '../../hooks/useServiceData';
 import { ErrorState } from '../../components/ui/Widget';
 import { fmtInt } from '../../components/ui/bits';
+import { SourceTag } from '../../components/ui/SourceTag';
+import { DASHBOARD_SOURCE } from '../../data/sources';
 
 /** Tile tones from the brand palette. Gold carries navy text (never gold text on white). */
 type Tone = 'navy' | 'panel' | 'gold' | 'muted';
@@ -33,7 +35,7 @@ export function KpiCards() {
     );
 
   return (
-    <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ${state.status === 'loading' && state.data ? 'opacity-70' : ''}`} aria-busy={state.status === 'loading'}>
+    <div data-testid="kpi-tiles" className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ${state.status === 'loading' && state.data ? 'opacity-70' : ''}`} aria-busy={state.status === 'loading'}>
       {CARDS.map((c) => (
         <KpiTile key={c.key} label={c.label} tone={c.tone} kpi={state.data?.[c.key] ?? null} format={c.format}
           days={Math.round((Date.parse(filters.dateRange.to) - Date.parse(filters.dateRange.from)) / 86_400_000) + 1} />
@@ -47,7 +49,7 @@ const FOLD = 30; // px, folded top-right corner
 function KpiTile({ label, kpi, format, days, tone }: { label: string; kpi: KpiValue | null; format: (n: number) => string; days: number; tone: Tone }) {
   const t = TONE[tone];
   return (
-    <div className={`relative min-h-[118px] overflow-hidden px-5 py-4 ${t.bg} ${t.text}`}
+    <div className={`relative min-h-[140px] overflow-hidden px-5 py-4 ${t.bg} ${t.text}`}
       style={{ clipPath: `polygon(0 0, calc(100% - ${FOLD}px) 0, 100% ${FOLD}px, 100% 100%, 0 100%)` }}>
       {/* folded corner */}
       <span className={`absolute right-0 top-0 ${t.fold}`} style={{ width: FOLD, height: FOLD, clipPath: 'polygon(0 0, 0 100%, 100% 100%)' }} aria-hidden />
@@ -72,6 +74,7 @@ function KpiTile({ label, kpi, format, days, tone }: { label: string; kpi: KpiVa
           <p className={`mt-1 truncate text-[11px] ${t.sub}`}>
             vs prev. {days}d ({format(kpi.previous)}) · {kpi.context}
           </p>
+          <div className="mt-2"><SourceTag source={DASHBOARD_SOURCE} onDark /></div>
         </div>
       )}
     </div>

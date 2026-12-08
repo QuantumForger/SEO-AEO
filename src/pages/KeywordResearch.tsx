@@ -1,3 +1,5 @@
+import { SourceTag } from '../components/ui/SourceTag';
+import type { DataSource } from '../data/sources';
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Database, Download, KeyRound, LogOut, Plus, RefreshCw, Search, Star, Trash2, TriangleAlert } from 'lucide-react';
 import { PageHeader } from '../components/layout/PageHeader';
@@ -17,13 +19,14 @@ const LOCATION_KEY = 'frontline-keyword-location';
 
 // ───────────────────────── Shared bits ─────────────────────────
 
-function Card({ title, info, subtitle, actions, children }: { title: string; info?: string; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+function Card({ title, info, subtitle, source, actions, children }: { title: string; info?: string; subtitle?: ReactNode; source?: DataSource; actions?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex min-w-0 flex-col border-t-[3px] border-gold bg-white shadow-[0_1px_2px_rgba(13,28,43,0.08)]">
       <header className="flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-4">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-display text-[18px] text-navy">{title}{info && <InfoBadge text={info} />}</h2>
           {subtitle && <p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p>}
+          {source && <div className="mt-1.5"><SourceTag source={source} /></div>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </header>
@@ -313,7 +316,7 @@ function FindIdeas({ pages, location, savedKeywords, onSave, onError }: {
   };
 
   return (
-    <Card title="Find related keywords" info="Uses Google Ads keyword ideas through DataForSEO. Each search is one paid request, whatever the number of results."
+    <Card title="Find related keywords" source="google-ads" info="Uses Google Ads keyword ideas through DataForSEO. Each search is one paid request, whatever the number of results."
       subtitle={<>Enter a few starting phrases. Results come from Google Ads for <strong>{location.location_name}</strong>.</>}>
       {!dataForSeo.available ? (
         <Notice tone="info">Connect Supabase and the DataForSEO function to search for ideas. Saving keywords works without it.</Notice>
@@ -421,7 +424,7 @@ function SavedKeywords({ loading, pages, keywords, metricByKeyword, location, on
   );
 
   return (
-    <Card title="Saved keywords" info="Everything here is saved in Supabase. Set a status to pick your target terms, and star one primary keyword per page."
+    <Card title="Saved keywords" source="google-ads" info="Everything here is saved in Supabase. Set a status to pick your target terms, and star one primary keyword per page."
       subtitle={<>Volumes shown for <strong>{location.location_name}</strong>. Change the location at the top to compare.</>}
       actions={unchecked.length > 0 && dataForSeo.available ? (
         <Button variant="ghost" onClick={() => onRefresh(unchecked)}><RefreshCw className="h-3.5 w-3.5" /> Check {unchecked.length} unchecked</Button>

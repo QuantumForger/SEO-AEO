@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { DASHBOARD_SOURCE } from '../../data/sources';
 import { rankingsService, SERP_FEATURE_LABEL, shortDate } from '../../data';
 import { useFilters } from '../../context/FiltersContext';
 import { useServiceData } from '../../hooks/useServiceData';
@@ -12,6 +13,7 @@ export function SerpFeatures({ className }: { className?: string }) {
 
   return (
     <Widget
+      source={DASHBOARD_SOURCE}
       title="SERP feature wins & losses"
       subtitle="Changes in the selected range · held = owned on the last day"
       info="Local Pack, AI Overview, People Also Ask and Featured Snippet ownership on tracked keywords, checked daily."

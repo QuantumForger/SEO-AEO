@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DASHBOARD_SOURCE } from '../../data/sources';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Crosshair } from 'lucide-react';
 import { aiInsightsService, type Insight } from '../../data';
@@ -20,6 +21,7 @@ export function OpportunitiesAlerts({ className }: { className?: string }) {
 
   return (
     <Widget
+      source={DASHBOARD_SOURCE}
       title="Top 5 opportunities & alerts"
       subtitle="Ranked by estimated leads / month"
       info="Rules over rankings, SERP features, AI citations, leads and technical checks. Lead estimates use assumed CTR and click-to-lead rates."
