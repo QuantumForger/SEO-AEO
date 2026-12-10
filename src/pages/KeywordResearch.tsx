@@ -7,6 +7,7 @@ import { InfoBadge } from '../components/ui/Widget';
 import { SortHeader, useSortToggle, fmtInt, type SortDir } from '../components/ui/bits';
 import { store } from '../research/store';
 import { dataForSeo } from '../research/dataforseo';
+import { searchConsole, type GscReport } from '../research/searchConsole';
 import { useAuth } from '../research/useAuth';
 import { STARTER_KEYWORDS, starterRows } from '../research/starterKeywords';
 import {
@@ -234,6 +235,8 @@ function Workspace({ email, onSignOut }: { email: string | null; onSignOut?: () 
         }}
         onRefresh={(ks) => refreshVolumes(ks)}
       />
+
+      <SearchConsoleReport saved={new Set(keywords.map((k) => k.keyword.toLowerCase()))} />
     </Shell>
   );
 }
@@ -499,6 +502,77 @@ function SavedKeywords({ loading, pages, keywords, metricByKeyword, location, on
       )}
       {!dataForSeo.available && keywords.length > 0 && (
         <p className="mt-3 flex items-center gap-1.5 text-xs text-zinc-500"><TriangleAlert className="h-3.5 w-3.5" /> Volume lookups need the DataForSEO function. Your keywords still save.</p>
+      )}
+    </Card>
+  );
+}
+
+// ───────────────────────── Search Console (real clicks for gcfroofs.com) ─────────────────────────
+
+function SearchConsoleReport({ saved }: { saved: Set<string> }) {
+  const [dimension, setDimension] = useState<'query' | 'page'>('query');
+  const [state, setState] = useState<{ status: 'idle' | 'loading' | 'ok' | 'error'; report?: GscReport; error?: string }>({ status: 'idle' });
+  const load = useCallback(async (dim: 'query' | 'page') => {
+    setState((st) => ({ ...st, status: 'loading' }));
+    try { setState({ status: 'ok', report: await searchConsole.report(dim, 28) }); }
+    catch (e) { setState({ status: 'error', error: (e as Error).message }); }
+  }, []);
+  useEffect(() => { if (searchConsole.available) load(dimension); }, [dimension, load]);
+
+  const r = state.report;
+  const fmtPos = (n: number) => n.toFixed(1);
+  return (
+    <Card title="What people searched to find gcfroofs.com" source="search-console"
+      info="Google Search Console: real searches where gcfroofs.com showed up. Search Console data runs about 3 days behind, so the range ends 3 days ago."
+      subtitle={r ? <>{r.site} · {r.start_date} to {r.end_date} · {r.rows.length.toLocaleString('en-US')} {r.dimension === 'query' ? 'searches' : 'pages'}</> : 'Last 28 complete days'}
+      actions={
+        <div className="inline-flex gap-1" role="group" aria-label="Group by">
+          {(['query', 'page'] as const).map((d) => (
+            <button key={d} aria-pressed={dimension === d} onClick={() => setDimension(d)}
+              className={`h-8 border px-3 font-display text-[11px] uppercase tracking-[0.1em] ${dimension === d ? 'border-navy bg-navy text-white' : 'border-zinc-300 bg-white text-navy hover:border-navy'}`}>
+              {d === 'query' ? 'Searches' : 'Pages'}
+            </button>
+          ))}
+        </div>
+      }>
+      {!searchConsole.available ? (
+        <Notice tone="info">Connect Supabase and the Search Console function to see real searches. The README has the steps.</Notice>
+      ) : state.status === 'error' ? (
+        <Notice tone="error">Couldn’t read Search Console: {state.error} <button className="underline" onClick={() => load(dimension)}>Retry</button></Notice>
+      ) : !r ? (
+        <p className="text-sm text-zinc-500" role="status">Loading from Search Console…</p>
+      ) : r.rows.length === 0 ? (
+        <p className="text-sm text-zinc-600">Search Console has no data for this range yet.</p>
+      ) : (
+        <div className={`max-h-[520px] overflow-auto ${state.status === 'loading' ? 'opacity-60' : ''}`}>
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-white text-left text-xs text-navy">
+              <tr className="border-b border-zinc-200">
+                <th className="px-2 py-2">{r.dimension === 'query' ? 'Search' : 'Page'}</th>
+                <th className="px-2 py-2 text-right">Clicks</th>
+                <th className="px-2 py-2 text-right">Impressions</th>
+                <th className="px-2 py-2 text-right">CTR</th>
+                <th className="px-2 py-2 text-right" title="Average position in Google results (1 = top)">Avg. position</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...r.rows].sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions).slice(0, 200).map((row) => (
+                <tr key={row.key} className="border-b border-zinc-100 odd:bg-zinc-50/60">
+                  <td className="max-w-[420px] truncate px-2 py-1.5 text-navy" title={row.key}>
+                    {r.dimension === 'page' ? row.key.replace(/^https?:\/\/[^/]+/, '') || '/' : row.key}
+                    {r.dimension === 'query' && saved.has(row.key.toLowerCase()) && <span className="ml-2 text-[10px] uppercase tracking-[0.1em] text-zinc-500">(saved)</span>}
+                  </td>
+                  <td className="px-2 py-1.5 text-right tabular">{row.clicks.toLocaleString('en-US')}</td>
+                  <td className="px-2 py-1.5 text-right tabular">{row.impressions.toLocaleString('en-US')}</td>
+                  <td className="px-2 py-1.5 text-right tabular">{(row.ctr * 100).toFixed(1)}%</td>
+                  <td className="px-2 py-1.5 text-right tabular">{fmtPos(row.position)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {r.rows.length > 200 && <p className="mt-2 text-xs text-zinc-500">Showing the top 200 of {r.rows.length.toLocaleString('en-US')}, sorted by clicks.</p>}
+          <p className="mt-2 text-xs text-zinc-500">Fetched {fmtDate(r.fetched_at)}. Google hides very rare searches for privacy, so totals here can be lower than the Search Console overview.</p>
+        </div>
       )}
     </Card>
   );

@@ -33,6 +33,18 @@ const fixture = (keywords) => keywords.map((k, i) => ({
     return route.fulfill({ status: 400, json: { error: 'Unknown action' } });
   });
 
+  // FIXTURE: shaped like Google Search Console searchAnalytics rows, values are test-only.
+  let gscFail = false;
+  await page.route('**/functions/v1/gsc', async (route) => {
+    const body = route.request().postDataJSON();
+    calls.push({ gsc: body });
+    if (gscFail) return route.fulfill({ status: 403, json: { error: 'Search Console refused access. Add test@example.iam.gserviceaccount.com as a user on the property.' } });
+    const rows = body.dimension === 'page'
+      ? [{ key: 'https://gcfroofs.com/roof-repair/', clicks: 3, impressions: 90, ctr: 0.0333, position: 8.4 }]
+      : [{ key: 'gsc fixture low', clicks: 1, impressions: 40, ctr: 0.025, position: 12.25 }, { key: 'gsc fixture high', clicks: 7, impressions: 120, ctr: 0.0583, position: 4.04 }];
+    return route.fulfill({ json: { site: 'sc-domain:gcfroofs.com', dimension: body.dimension, start_date: '2026-11-08', end_date: '2026-12-05', rows, fetched_at: new Date().toISOString() } });
+  });
+
   await page.goto(`${BASE}/keywords`);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -121,6 +133,26 @@ const fixture = (keywords) => keywords.map((k, i) => ({
   await page.getByRole('button', { name: /Add page/ }).click();
   await page.getByText(/Added page “Gutter Installation”/).waitFor();
   check('new page tab appears', await tabs.getByRole('button', { name: /^Gutter Installation/ }).isVisible());
+
+  // Search Console report
+  const gsc = page.locator('section', { hasText: 'What people searched to find gcfroofs.com' });
+  await gsc.getByText('gsc fixture high').waitFor();
+  check('GSC: labelled with Search Console as the source', (await gsc.locator('[data-source="search-console"]').count()) === 1);
+  check('GSC: shows site and exact date range', (await gsc.innerText()).includes('sc-domain:gcfroofs.com · 2026-11-08 to 2026-12-05'));
+  const firstRow = await gsc.locator('tbody tr').first().innerText();
+  check('GSC: sorted by clicks, values passed through unchanged', /gsc fixture high\s+7\s+120\s+5\.8%\s+4\.0/.test(firstRow), firstRow.replace(/\s+/g, ' '));
+  check('GSC: asked for the last 28 days of searches', calls.some((c) => c.gsc && c.gsc.action === 'queries' && c.gsc.dimension === 'query' && c.gsc.days === 28));
+  await gsc.getByRole('button', { name: 'Pages' }).click();
+  await gsc.getByText('/roof-repair/').waitFor();
+  check('GSC: Pages view shows page paths', true);
+  gscFail = true;
+  await gsc.getByRole('button', { name: 'Searches' }).click();
+  await gsc.getByText(/Couldn’t read Search Console: Search Console refused access/).waitFor();
+  check('GSC: access error shown in plain words with Retry', await gsc.getByRole('button', { name: 'Retry' }).isVisible());
+  gscFail = false;
+  await gsc.getByRole('button', { name: 'Retry' }).click();
+  await gsc.getByText('gsc fixture high').waitFor();
+  check('GSC: Retry recovers', true);
 
   // phone layout: no horizontal page overflow
   await page.setViewportSize({ width: 390, height: 844 });
