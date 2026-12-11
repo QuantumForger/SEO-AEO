@@ -8,6 +8,7 @@ import { SortHeader, useSortToggle, fmtInt, type SortDir } from '../components/u
 import { store } from '../research/store';
 import { dataForSeo } from '../research/dataforseo';
 import { useAuth } from '../research/useAuth';
+import { supabaseProjectRef } from '../research/supabaseClient';
 import { STARTER_KEYWORDS, starterRows } from '../research/starterKeywords';
 import {
   KEYWORD_STATUSES, SOURCE_LABEL, STATUS_LABEL, US_LOCATION,
@@ -93,6 +94,7 @@ function SignIn({ onSignIn }: { onSignIn: (email: string, password: string) => P
         <label className="text-xs text-zinc-600">Password<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputCls} mt-1 w-full`} autoComplete="current-password" /></label>
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
+        <p className="text-[11px] text-zinc-400">Connected to Supabase project <code>{supabaseProjectRef}</code></p>
       </form>
     </Card>
   );

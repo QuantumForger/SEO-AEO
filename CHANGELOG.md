@@ -7,6 +7,10 @@ Two kinds of entries:
 - **Code**: a change to this repo, with its PR. Undo it with the PR's Revert button.
 - **Account**: a setting changed outside the code (GitHub, Vercel, Supabase, DataForSEO, Google). These are not in the code history, so they are recorded here.
 
+## 2026-12-11
+
+- **Code** · PR #6 · Sign-in fix: the app now always uses your Supabase project's address and public key, and ignores Vercel's settings. Why: Supabase's logs showed that no sign-in attempt from the live site ever reached your project, so the live site was using different (wrong) values from Vercel. The sign-in card now shows "Connected to Supabase project jebatngfcwolquvsbykr" and gives plain-English errors (wrong password vs. can't reach Supabase).
+
 ## 2026-12-10
 
 - **Code** · PR #5 · The app now has the Supabase address and public key built in, so the live site connects to Supabase without any Vercel settings. (The Vercel settings weren't reaching the live site: checked on 2026-12-10, the live code had no Supabase address in it.) Both values are public by design; your data stays locked behind your login.
